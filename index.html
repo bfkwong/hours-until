@@ -48,7 +48,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 // 5:00 PM EST, Dec 28 2026
 const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
 
-// Each note unlocks at its time (Pacific); the page shows that moment in China time. Text is base64 so it isn't readable at a glance.
+// Each note unlocks at its time (Pacific); the page shows that moment in the viewer's own time zone. Text is base64 so it isn't readable at a glance.
 // To make one: printf %s "your note" | base64 -w0
 const NOTES = [
   { at: "2026-12-25T20:30:00-08:00", text: "dGFsa2luZyB0byB5b3UgaXMgdGhlIGJlc3QgcGFydCBvZiBteSBkYXku" },
@@ -63,9 +63,8 @@ let opened = [];
 try { opened = JSON.parse(localStorage.getItem("opened")) || []; } catch (e) {}
 let unlocked = -1, current = -1;
 
-const HERS = "Asia/Shanghai";
-const day = t => new Date(t).toLocaleDateString("en-US", { weekday: "long", timeZone: HERS }).toLowerCase();
-const hour = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit", timeZone: HERS }).toLowerCase();
+const day = t => new Date(t).toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
+const hour = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }).toLowerCase();
 
 function draw() {
   $("notes").replaceChildren(...NOTES.map((n, i) => {
