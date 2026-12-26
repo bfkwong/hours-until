@@ -3,36 +3,52 @@
 <head>
 <meta charset="utf-8">
 <title>Until I see you</title>
-<meta name="claude:search" content="A plain, soft green countdown to seeing someone again, made for Lily. Three little notes appear below it, one each morning.">
+<meta name="claude:search" content="A plain, soft green countdown to seeing someone again, made for Lily. Below it are three envelopes; one unlocks each morning and opens with a tap.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
 <style>
-/* layout: one left-aligned column of text, no boxes */
-:root{--bg:#e3eedf;--ink:#2b4032;--soft:#58705f;--font:"Fraunces",Georgia,serif;color-scheme:light}
+/* layout: one left-aligned column: four time boxes, three envelopes, the open letter */
+:root{--bg:#e3eedf;--card:#f6faf3;--line:#bfd2bc;--ink:#2b4032;--soft:#58705f;--font:"Fraunces",Georgia,serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--font)}
 main{max-width:420px;margin:0 auto;padding:64px 28px}
-h1,h2,p,ol{margin:0;padding:0}
+h1,h2,p{margin:0;padding:0}
 h1,h2{font-weight:400;font-size:22px;line-height:1.3}
-#clock{font-size:44px;line-height:1.15;margin:16px 0;font-variant-numeric:tabular-nums}
-.soft,.locked{color:var(--soft);font-size:16px}
-h2{margin-top:72px}
-ol{list-style:none;margin-top:16px;display:grid;gap:20px}
+#clock,#notes{display:grid;gap:10px}
+#clock{grid-template-columns:repeat(4,1fr);margin:16px 0}
+#clock div,button,#letter{background:var(--card);border:1px solid var(--line);border-radius:12px}
+#clock div{padding:12px 0;text-align:center;color:var(--soft);font-size:14px}
+#clock b{display:block;font-weight:400;font-size:34px;line-height:1.2;color:var(--ink);font-variant-numeric:tabular-nums}
+.soft{color:var(--soft);font-size:16px}
+h2{margin-top:56px}
+#notes{grid-template-columns:repeat(3,1fr);margin:16px 0 10px}
+button{font:400 15px var(--font);color:var(--ink);padding:18px 4px 14px;cursor:pointer}
+button svg{display:block;width:36px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
+button:disabled{background:none;border-style:dashed;color:var(--soft);cursor:default}
+button[aria-pressed="true"]{border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#letter{padding:22px 20px;min-height:100px}
 </style>
 </head>
 <body>
 <main>
   <h1 id="title">Lily, I'll see you in</h1>
-  <p id="clock"></p>
+  <div id="clock">
+    <div><b id="d">0</b>days</div>
+    <div><b id="h">0</b>hours</div>
+    <div><b id="m">0</b>minutes</div>
+    <div><b id="s">0</b>seconds</div>
+  </div>
   <p class="soft">Monday, December 28 at 5 PM Eastern</p>
   <h2>little notes for you</h2>
-  <ol id="notes"></ol>
+  <div id="notes"></div>
+  <p id="letter" aria-live="polite"></p>
 </main>
 <script>
 // 5:00 PM EST, Dec 28 2026
 const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
 
-// Each note appears at its time (Eastern). Edit these freely.
+// Each note unlocks at its time (Eastern). Edit these freely.
 const NOTES = [
   { at: "2026-12-26T09:00:00-05:00", text: "Talking to you is the best part of my day." },
   { at: "2026-12-27T09:00:00-05:00", text: "You have the kindest heart. I notice it more than you think." },
@@ -40,38 +56,47 @@ const NOTES = [
 ];
 
 const $ = id => document.getElementById(id);
-const unit = (n, word) => n + " " + word + (n === 1 ? "" : "s");
-let shown = -1;
+const SEALED = '<svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1" y="1" width="34" height="24" rx="2"/><path d="M1 3l17 12L35 3"/></svg>';
+const OPENED = '<svg viewBox="0 0 36 26" aria-hidden="true"><path d="M1 11v14h34V11L18 1zM1 11l17 9 17-9"/></svg>';
+let opened = [];
+try { opened = JSON.parse(localStorage.getItem("opened")) || []; } catch (e) {}
+let unlocked = -1, current = -1;
+
+const day = t => new Date(t).toLocaleDateString("en-US", { weekday: "long" });
+const hour = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric" });
+
+function draw() {
+  $("notes").replaceChildren(...NOTES.map((n, i) => {
+    const b = document.createElement("button");
+    b.disabled = i >= unlocked;
+    b.setAttribute("aria-pressed", i === current);
+    b.innerHTML = (opened.includes(i) ? OPENED : SEALED) + day(n.at);
+    b.onclick = () => {
+      current = i;
+      if (!opened.includes(i)) opened.push(i);
+      try { localStorage.setItem("opened", JSON.stringify(opened)); } catch (e) {}
+      draw();
+      $("notes").children[i].focus();
+    };
+    return b;
+  }));
+  const next = NOTES[unlocked];
+  $("letter").textContent = current >= 0 ? NOTES[current].text
+    : unlocked > 0 ? "Tap an envelope to open it."
+    : "The first one opens " + day(next.at) + " at " + hour(next.at) + ".";
+}
 
 function tick() {
   const now = Date.now();
   const left = Math.max(0, Math.ceil((ARRIVE - now) / 1000));
-  if (left) {
-    $("clock").innerHTML = [
-      unit(Math.floor(left / 86400), "day"),
-      unit(Math.floor(left / 3600) % 24, "hour"),
-      unit(Math.floor(left / 60) % 60, "minute"),
-      unit(left % 60, "second")
-    ].join("<br>");
-  } else {
-    $("title").textContent = "Lily,";
-    $("clock").textContent = "you're here.";
-  }
+  $("d").textContent = Math.floor(left / 86400);
+  $("h").textContent = Math.floor(left / 3600) % 24;
+  $("m").textContent = Math.floor(left / 60) % 60;
+  $("s").textContent = left % 60;
+  if (!left) $("title").textContent = "Lily, you're here.";
 
-  const open = NOTES.filter(n => now >= Date.parse(n.at)).length;
-  if (open === shown) return;
-  shown = open;
-  $("notes").replaceChildren(...NOTES.map((n, i) => {
-    const li = document.createElement("li");
-    if (i < open) li.textContent = n.text;
-    else {
-      const t = new Date(n.at);
-      li.className = "locked";
-      li.textContent = "opens " + t.toLocaleDateString("en-US", { weekday: "long" }) +
-        " at " + t.toLocaleTimeString("en-US", { hour: "numeric" });
-    }
-    return li;
-  }));
+  const count = NOTES.filter(n => now >= Date.parse(n.at)).length;
+  if (count !== unlocked) { unlocked = count; draw(); }
 }
 tick();
 setInterval(tick, 1000);
