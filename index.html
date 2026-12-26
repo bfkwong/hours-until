@@ -48,13 +48,15 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 // 5:00 PM EST, Dec 28 2026
 const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
 
-// Each note unlocks at its time (Eastern). Edit these freely.
+// Each note unlocks at its time (Eastern). Text is base64 so it isn't readable at a glance.
+// To make one: printf %s "your note" | base64 -w0
 const NOTES = [
-  { at: "2026-12-26T09:00:00-05:00", text: "Talking to you is the best part of my day." },
-  { at: "2026-12-27T09:00:00-05:00", text: "You have the kindest heart. I notice it more than you think." },
-  { at: "2026-12-28T09:00:00-05:00", text: "It's today. You're worth every hour of waiting." }
+  { at: "2026-12-26T09:00:00-05:00", text: "VGFsa2luZyB0byB5b3UgaXMgdGhlIGJlc3QgcGFydCBvZiBteSBkYXku" },
+  { at: "2026-12-27T09:00:00-05:00", text: "WW91IGhhdmUgdGhlIGtpbmRlc3QgaGVhcnQuIEkgbm90aWNlIGl0IG1vcmUgdGhhbiB5b3UgdGhpbmsu" },
+  { at: "2026-12-28T09:00:00-05:00", text: "SXQncyB0b2RheS4gWW91J3JlIHdvcnRoIGV2ZXJ5IGhvdXIgb2Ygd2FpdGluZy4=" }
 ];
 
+const decode = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
 const $ = id => document.getElementById(id);
 const SEALED = '<svg viewBox="0 0 36 26" aria-hidden="true"><rect x="1" y="1" width="34" height="24" rx="2"/><path d="M1 3l17 12L35 3"/></svg>';
 const OPENED = '<svg viewBox="0 0 36 26" aria-hidden="true"><path d="M1 11v14h34V11L18 1zM1 11l17 9 17-9"/></svg>';
@@ -81,7 +83,7 @@ function draw() {
     return b;
   }));
   const next = NOTES[unlocked];
-  $("letter").textContent = current >= 0 ? NOTES[current].text
+  $("letter").textContent = current >= 0 ? decode(NOTES[current].text)
     : unlocked > 0 ? "Tap an envelope to open it."
     : "The first one opens " + day(next.at) + " at " + hour(next.at) + ".";
 }
