@@ -53,7 +53,7 @@ const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
 // To make one: printf %s "your note" | base64 -w0
 const NOTES = [
   { at: "2026-12-25T19:00:00-08:00", text: "YXMgdXIgdHJpcCBjb21lcyB0byBhbiBlbmQsIGkndmUgbG92ZWQgdGhhdCB1IHNoYXJlZCB5b3VyIHRpbWUgdGhlcmUgd2l0aCBtZS4gaSBrbmV3IGkgd2FzIGdvbm5hIG1pc3MgdSBhIGxvdCwgYnV0IHdoYXQgaSBkaWRuJ3Qga25vdyB3YXMgdGhhdCB5b3UnZCBtYWtlIDgsMDAwIG1pbGVzIGZlZWwgbGlrZSBqdXN0IDgwLiBmcm9tIHRoZSB3YXkgdSBzZW50IG1lIHBpY3R1cmVzIHRvIGhvdyB1IHdva2UgbWUgdXAgYXQgNmFtLCB5b3UncmUgc28gbG92ZWx5IGZvciBjcmVhdGluZyB0aGVzZSBuZXcgcml0dWFscyB0aGF0IG1ha2UgbWUgZmVlbCBzbyBsb3ZlZA==" },
-  { at: "2026-12-25T19:01:00-08:00", text: "YmVpbmcgaG9tZSBzdWNrcyBmb3IgbWUsIGkgZ2V0IGFueGlvdXMgYW5kIG9uIGVkZ2UsIGJ1dCB0aGlzIHRpbWUgaGFzIGZlbHQgYSBsb3QgYmV0dGVyIGJjIGkgaGF2ZSB5b3Ugd2l0aCBtZS4ga25vd2luZyBpIGdldCB0byB0YWxrIHRvIHUgYXQgdGhlIGVuZCBvZiBpdCBtYWtlcyBzdWNoIGEgZGlmZmVyZW5jZSBiYyB1IGFsd2F5cyBjaGVlciBtZSB1cC4gbXkgZmF2IHBhcnQgb2YgdGhlIGRheSBpcyB0ZWxsaW5nIHUgYWJvdXQgbWluZSBhbmQgaGVhcmluZyBhYm91dCB1cnMuIHNvIHRoYW5rIHUgZm9yIG1ha2luZyBtZSBmZWVsIGNhcmVkIGZvciwgZXZlbiBmcm9tIGFjcm9zcyB0aGUgd29ybGQ=" }
+  { at: "2026-12-25T19:01:00-08:00", text: "YmVpbmcgaG9tZSBzdWNrcyBmb3IgbWUsIGkgZ2V0IGFueGlvdXMgYW5kIG9uIGVkZ2UsIGJ1dCB0aGlzIHRpbWUgaGFzIGZlbHQgYSBsb3QgYmV0dGVyIGJjIGkgaGF2ZSB5b3Ugd2l0aCBtZS4ga25vd2luZyBpIGdldCB0byB0YWxrIHRvIHUgYXQgdGhlIGVuZCBvZiBpdCBtYWtlcyBhIGJpZyBkaWZmZXJlbmNlIGJjIHUgYWx3YXlzIGNoZWVyIG1lIHVwLiB0aGFuayB1IGZvciBtYWtpbmcgbWUgZmVlbCBjYXJlZCBmb3IsIGV2ZW4gZnJvbSBhY3Jvc3MgdGhlIHdvcmxk" }
 ];
 
 const decode = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
