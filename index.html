@@ -11,7 +11,7 @@
 :root{--bg:#e3eedf;--card:#f6faf3;--line:#bfd2bc;--ink:#2b4032;--soft:#58705f;--font:"Fraunces",Georgia,serif;color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.5 var(--font)}
-main{max-width:420px;margin:0 auto;padding:64px 28px}
+main{max-width:420px;margin:0 auto;padding:44px 28px 64px}
 h1,h2,p{margin:0;padding:0}
 h1,h2{font-weight:400;font-size:22px;line-height:1.3}
 #clock,#notes{display:grid;gap:10px}
@@ -24,7 +24,7 @@ h2{margin-top:56px}
 #notes{grid-template-columns:repeat(2,1fr);margin:16px 0 10px}
 button{font:400 15px var(--font);color:var(--ink);padding:18px 4px 14px;cursor:pointer}
 button svg{display:block;width:36px;margin:0 auto 8px;fill:none;stroke:currentColor;stroke-width:1.3;stroke-linejoin:round}
-button:disabled{background:none;border-style:dashed;color:var(--soft);cursor:default}
+button.locked{background:none;border-style:dashed;color:var(--soft)}
 button[aria-pressed="true"]{border-color:var(--ink)}
 button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 #letter{padding:22px 20px;min-height:100px}
@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <div><b id="m">0</b>minutes</div>
     <div><b id="s">0</b>seconds</div>
   </div>
-  <p class="soft" id="date">monday, december 28 at 5 pm eastern</p>
+  <p class="soft">monday, december 28 at 5 pm eastern</p>
   <h2>bonus compliments</h2>
   <div id="notes"></div>
   <p id="letter" aria-live="polite"></p>
@@ -69,12 +69,13 @@ const hour = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric", min
 function draw() {
   $("notes").replaceChildren(...NOTES.map((n, i) => {
     const b = document.createElement("button");
-    b.disabled = i >= unlocked;
+    const locked = i >= unlocked;
+    if (locked) b.className = "locked";
     b.setAttribute("aria-pressed", i === current);
-    b.innerHTML = (opened.includes(i) ? OPENED : SEALED) + day(n.at) + (b.disabled ? "<br>" + hour(n.at) : "");
+    b.innerHTML = (opened.includes(i) ? OPENED : SEALED) + day(n.at) + (locked ? "<br>" + hour(n.at) : "");
     b.onclick = () => {
       current = i;
-      if (!opened.includes(i)) opened.push(i);
+      if (!locked && !opened.includes(i)) opened.push(i);
       try { localStorage.setItem("opened-2", JSON.stringify(opened)); } catch (e) {}
       draw();
       $("notes").children[i].focus();
@@ -82,7 +83,8 @@ function draw() {
     return b;
   }));
   const next = NOTES[unlocked];
-  $("letter").textContent = current >= 0 ? decode(NOTES[current].text)
+  $("letter").textContent = current >= unlocked ? "this message will open on " + day(NOTES[current].at) + " at " + hour(NOTES[current].at) + " ur time"
+    : current >= 0 ? decode(NOTES[current].text)
     : unlocked > 0 ? "tap an envelope to open it"
     : "the first one opens " + day(next.at) + " at " + hour(next.at) + " ur time";
 }
@@ -97,10 +99,12 @@ function tick() {
   if (!left) $("title").textContent = "hi lily, ur here";
 
   const count = NOTES.filter(n => now >= Date.parse(n.at)).length;
-  if (count !== unlocked) { unlocked = count; draw(); }
+  if (count !== unlocked) {
+    if (current >= unlocked) current = -1; // a note that just unlocked waits to be tapped
+    unlocked = count;
+    draw();
+  }
 }
-$("date").textContent = new Date(ARRIVE).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }).toLowerCase() +
-  " at " + hour(ARRIVE) + " ur time";
 tick();
 setInterval(tick, 1000);
 </script>
