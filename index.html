@@ -52,7 +52,7 @@ const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
 // To make one: printf %s "your note" | base64 -w0
 const NOTES = [
   { at: "2026-12-25T18:00:00-08:00", text: "dGFsa2luZyB0byB5b3UgaXMgdGhlIGJlc3QgcGFydCBvZiBteSBkYXku" },
-  { at: "2026-12-26T20:30:00-08:00", text: "eW91IGhhdmUgdGhlIGtpbmRlc3QgaGVhcnQuIGkgbm90aWNlIGl0IG1vcmUgdGhhbiB5b3UgdGhpbmsu" }
+  { at: "2026-12-25T19:00:00-08:00", text: "eW91IGhhdmUgdGhlIGtpbmRlc3QgaGVhcnQuIGkgbm90aWNlIGl0IG1vcmUgdGhhbiB5b3UgdGhpbmsu" }
 ];
 
 const decode = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
