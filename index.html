@@ -39,7 +39,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <div><b id="m">0</b>minutes</div>
     <div><b id="s">0</b>seconds</div>
   </div>
-  <p class="soft">monday, december 28 at 5 pm eastern</p>
+  <p class="soft" id="date">monday, december 28 at 5 pm eastern</p>
   <h2>bonus compliments</h2>
   <div id="notes"></div>
   <p id="letter" aria-live="polite"></p>
@@ -99,6 +99,8 @@ function tick() {
   const count = NOTES.filter(n => now >= Date.parse(n.at)).length;
   if (count !== unlocked) { unlocked = count; draw(); }
 }
+$("date").textContent = new Date(ARRIVE).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }).toLowerCase() +
+  " at " + hour(ARRIVE) + " ur time";
 tick();
 setInterval(tick, 1000);
 </script>
