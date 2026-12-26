@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Until I see you</title>
+<title>until i see u</title>
 <meta name="claude:search" content="A plain, soft green countdown to seeing someone again, made for Lily. Below it are three envelopes; one unlocks each morning and opens with a tap.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400&display=swap" rel="stylesheet">
@@ -32,14 +32,14 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 </head>
 <body>
 <main>
-  <h1 id="title">Lily, I'll see you in</h1>
+  <h1 id="title">hi lily, i'll see u in</h1>
   <div id="clock">
     <div><b id="d">0</b>days</div>
     <div><b id="h">0</b>hours</div>
     <div><b id="m">0</b>minutes</div>
     <div><b id="s">0</b>seconds</div>
   </div>
-  <p class="soft">Monday, December 28 at 5 PM Eastern</p>
+  <p class="soft">monday, december 28 at 5 pm eastern</p>
   <h2>little notes for you</h2>
   <div id="notes"></div>
   <p id="letter" aria-live="polite"></p>
@@ -51,9 +51,9 @@ const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
 // Each note unlocks at its time (Eastern). Text is base64 so it isn't readable at a glance.
 // To make one: printf %s "your note" | base64 -w0
 const NOTES = [
-  { at: "2026-12-26T09:00:00-05:00", text: "VGFsa2luZyB0byB5b3UgaXMgdGhlIGJlc3QgcGFydCBvZiBteSBkYXku" },
-  { at: "2026-12-27T09:00:00-05:00", text: "WW91IGhhdmUgdGhlIGtpbmRlc3QgaGVhcnQuIEkgbm90aWNlIGl0IG1vcmUgdGhhbiB5b3UgdGhpbmsu" },
-  { at: "2026-12-28T09:00:00-05:00", text: "SXQncyB0b2RheS4gWW91J3JlIHdvcnRoIGV2ZXJ5IGhvdXIgb2Ygd2FpdGluZy4=" }
+  { at: "2026-12-26T09:00:00-05:00", text: "dGFsa2luZyB0byB5b3UgaXMgdGhlIGJlc3QgcGFydCBvZiBteSBkYXku" },
+  { at: "2026-12-27T09:00:00-05:00", text: "eW91IGhhdmUgdGhlIGtpbmRlc3QgaGVhcnQuIGkgbm90aWNlIGl0IG1vcmUgdGhhbiB5b3UgdGhpbmsu" },
+  { at: "2026-12-28T09:00:00-05:00", text: "aXQncyB0b2RheS4geW91J3JlIHdvcnRoIGV2ZXJ5IGhvdXIgb2Ygd2FpdGluZy4=" }
 ];
 
 const decode = b => new TextDecoder().decode(Uint8Array.from(atob(b), c => c.charCodeAt(0)));
@@ -64,8 +64,8 @@ let opened = [];
 try { opened = JSON.parse(localStorage.getItem("opened")) || []; } catch (e) {}
 let unlocked = -1, current = -1;
 
-const day = t => new Date(t).toLocaleDateString("en-US", { weekday: "long" });
-const hour = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric" });
+const day = t => new Date(t).toLocaleDateString("en-US", { weekday: "long" }).toLowerCase();
+const hour = t => new Date(t).toLocaleTimeString("en-US", { hour: "numeric" }).toLowerCase();
 
 function draw() {
   $("notes").replaceChildren(...NOTES.map((n, i) => {
@@ -84,8 +84,8 @@ function draw() {
   }));
   const next = NOTES[unlocked];
   $("letter").textContent = current >= 0 ? decode(NOTES[current].text)
-    : unlocked > 0 ? "Tap an envelope to open it."
-    : "The first one opens " + day(next.at) + " at " + hour(next.at) + ".";
+    : unlocked > 0 ? "tap an envelope to open it"
+    : "the first one opens " + day(next.at) + " at " + hour(next.at);
 }
 
 function tick() {
@@ -95,7 +95,7 @@ function tick() {
   $("h").textContent = Math.floor(left / 3600) % 24;
   $("m").textContent = Math.floor(left / 60) % 60;
   $("s").textContent = left % 60;
-  if (!left) $("title").textContent = "Lily, you're here.";
+  if (!left) $("title").textContent = "hi lily, ur here";
 
   const count = NOTES.filter(n => now >= Date.parse(n.at)).length;
   if (count !== unlocked) { unlocked = count; draw(); }
