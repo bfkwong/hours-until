@@ -40,14 +40,14 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
     <div><b id="m">0</b>minutes</div>
     <div><b id="s">0</b>seconds</div>
   </div>
-  <p class="soft">monday, december 28 at 5 pm eastern</p>
+  <p class="soft">monday, december 28 at 10 am eastern</p>
   <h2>bonus compliments</h2>
   <div id="notes"></div>
   <p id="letter" aria-live="polite"></p>
 </main>
 <script>
-// 5:00 PM EST, Dec 28 2026
-const ARRIVE = Date.parse("2026-12-28T17:00:00-05:00");
+// 10:00 AM EST, Dec 28 2026
+const ARRIVE = Date.parse("2026-12-28T10:00:00-05:00");
 
 // Each note unlocks at its time (Pacific); the page shows that moment in the viewer's own time zone. Text is base64 so it isn't readable at a glance.
 // To make one: printf %s "your note" | base64 -w0
